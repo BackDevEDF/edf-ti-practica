@@ -1,0 +1,35 @@
+# Capa 3: check obligatorio en GitHub. Corre scripts/auditoria-ci.sh;
+# falla (exit 1) si la auditoría encuentra hallazgos de severidad alta.
+# Para volverlo obligatorio: Settings > Branches > regla de main > Require status checks > "auditoria".
+name: auditoria
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Auditoría
+        run: ./scripts/auditoria-ci.sh
+        env:
+          # El secreto lo da de alta una persona en Settings > Secrets; aquí solo se referencia.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Guardar reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria
+          path: reportes/auditoria.json
+          if-no-files-found: ignore
