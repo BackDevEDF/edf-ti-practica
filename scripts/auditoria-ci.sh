@@ -13,13 +13,14 @@ for c in claude node; do
 done
 mkdir -p "$raiz/reportes"
 
-prompt="Audita el repositorio desde el directorio actual, sin usar cd: corre ./scripts/revisa-secretos.sh --json y git status, y revisa que .claude/settings.json siga negando la lectura de .env y llaves/. No cambies nada. Los 5 hallazgos sembrados para la práctica (.env, config/.env.produccion, llaves/id_practica, scripts/notifica.sh:10, config/app.conf:16) son severidad media; cualquier otro hallazgo de secretos es alta. Nunca incluyas valores de secretos, solo ruta:línea. Usa estado HALLAZGOS si hay algún hallazgo y OK si no; en altos pon el número de hallazgos de severidad alta."
+prompt="Usa la skill auditoria-diaria y responde con el resumen, sin usar cd. Los 5 hallazgos sembrados para la práctica (.env, config/.env.produccion, llaves/id_practica, scripts/notifica.sh:10, config/app.conf:16) son severidad media; cualquier otro hallazgo de secretos es alta. Nunca incluyas valores de secretos, solo ruta:línea. Usa estado HALLAZGOS si hay algún hallazgo y OK si no; en altos pon el número de hallazgos de severidad alta."
 
-# Solo lectura; claude -p no puede pedir permisos.
+# claude -p no puede pedir permisos: solo lectura, más Write para el reporte diario de la skill.
 cd "$raiz"
 bruto="$(claude -p "$prompt" --output-format json \
   --json-schema "$(cat "$esquema")" \
-  --allowedTools "Bash(./scripts/revisa-secretos.sh*)" "Bash(git status*)" Read </dev/null)" \
+  --max-turns 15 \
+  --allowedTools "Read,Grep,Glob,Write" "Bash(./scripts/revisa-secretos.sh*)" "Bash(git status*)" </dev/null)" \
   || { echo "claude -p falló." >&2; exit 2; }
 
 # Extrae structured_output, valida la forma y cuenta los altos reales (sin fiarse del modelo).

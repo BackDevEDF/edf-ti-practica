@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Capa 2: la misma revisión que el hook de Claude, pero para git push desde cualquier terminal.
+# Activar: git config core.hooksPath .githooks
+raiz="$(git rev-parse --show-toplevel)"
+reporte="$raiz/reportes/auditoria-$(date +%F).md"
+if [ ! -f "$reporte" ]; then
+  echo "Push bloqueado: falta la auditoría de hoy (reportes/auditoria-$(date +%F).md). Corre la skill auditoria-diaria antes de hacer push." >&2
+  exit 1
+fi

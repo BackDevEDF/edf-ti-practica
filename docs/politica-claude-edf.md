@@ -22,7 +22,7 @@ Borrador v0.1 · 2026-12-02. Lo que no está decidido lleva **[pendiente]**.
 - Capas: hook de Claude (`exige-auditoria.sh`) → `.githooks/pre-push` → check obligatorio `auditoria` en GitHub. La capa 3 es la única que `--no-verify` no salta.
 
 ## 4. Qué se registra y dónde
-- `bitacora/AAAA-MM-DD.log` (local, ignorada por Git): hora, herramienta y comando o ruta, hasta 200 caracteres. Nunca contenido de archivos ni respuestas.
+- `bitacora/claude-AAAA-MM-DD.jsonl` (local, ignorada por Git): una línea JSON con fecha, usuario, sesión, herramienta y comando o ruta (hasta 200 caracteres). Nunca contenido de archivos ni respuestas.
 - `reportes/auditoria-AAAA-MM-DD.md` (auditoría diaria) y `reportes/auditoria.json` (CI, también como artefacto del workflow).
 - Transcripts locales de Claude Code: contienen todo lo escrito. Retención y acceso: **[pendiente]**.
 - Bitácora centralizada fuera de la máquina: **[pendiente]**.

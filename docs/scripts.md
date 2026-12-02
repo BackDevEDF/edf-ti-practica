@@ -68,3 +68,17 @@ Envía un mensaje con `curl` a un webhook ficticio (dominio `.invalid`, nunca re
 ```
 
 Tiene un token escrito en el código **a propósito**: es uno de los 5 hallazgos de la práctica.
+
+## auditoria-ci.sh
+
+Auditoría para CI: corre `claude -p` con la skill `auditoria-diaria` y el esquema `docs/esquema-auditoria.json`,
+y guarda el resultado en `reportes/auditoria.json`. La skill también escribe `reportes/auditoria-AAAA-MM-DD.md`.
+
+```bash
+./scripts/auditoria-ci.sh
+```
+
+- Necesita `claude` y `node`, y `ANTHROPIC_API_KEY` en el entorno (en GitHub, desde el secreto del repositorio).
+- Cuenta los hallazgos de severidad `alta` por su cuenta, sin fiarse del campo `altos` del modelo.
+- Código `0` sin altos, `1` con hallazgos altos, `2` si `claude` falla o la salida no cumple el esquema.
+- Lo corre `.github/workflows/auditoria.yml` (pull request, L-V 7:00 CDMX y a mano).
